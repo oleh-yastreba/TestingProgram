@@ -1,0 +1,50 @@
+﻿<Window x:Class="Client.Views.QuestionEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client.Views"
+        mc:Ignorable="d"
+        Title="Question Editor" 
+        Icon="/Images/favicon.ico"
+        Height="250" Width="300"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+        
+        <Label Content="Question Title:"/>
+        <TextBox x:Name="QuestionTitle" 
+                 Margin="0,0,0,10" 
+                 Width="250" Height="27"
+                 VerticalContentAlignment="Center"
+                 TextWrapping="Wrap"
+                 Text="{Binding SelectedQuestion.Title, UpdateSourceTrigger=PropertyChanged}"/>
+        
+        <Grid Margin="0 0 5 0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Label Grid.Column="0"
+                   Content="Question Score Weight:"
+                   VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1"
+                     x:Name="QuestionScoreWeight"
+                     MinWidth="30"
+                     HorizontalAlignment="Left"
+                     Text="{Binding SelectedQuestion.ScoreWeight, UpdateSourceTrigger=PropertyChanged}"/>
+        </Grid>
+
+        <Label Content="Test:"/>
+        <ComboBox ItemsSource="{Binding AllTests}"
+                  DisplayMemberPath="Title"
+                  SelectedItem="{Binding SelectedTest}"/>
+
+        <Button x:Name="SaveQuestion" 
+                Content="Save" 
+                Width="120" Height="27"
+                Margin="0 10"
+                Command="{Binding SaveQuestion}"
+                CommandParameter="{Binding CurrentUser, IsAsync=True}"/>
+    </StackPanel>
+</Window>

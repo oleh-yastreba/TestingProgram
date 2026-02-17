@@ -1,0 +1,366 @@
+﻿<Window x:Class="Client.Views.AdminWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client.Views"
+        xmlns:viewModel="clr-namespace:Client.ViewModels"
+        mc:Ignorable="d"
+        Title="Testing Program - Admin" 
+        Height="450" Width="1000"
+        Icon="/Images/favicon.ico"
+        WindowStartupLocation="CenterScreen"
+        Name="AdminWnd">
+    <!--<Window.DataContext>
+        <viewModel:AdminViewModel/>
+    </Window.DataContext>-->
+    <Grid>
+        <TabControl>
+            <!-- Test Editor -->
+            <TabItem Name="TestEditorTab">
+                <TabItem.Header>
+                    <TextBlock Text="Test Editor"/>
+                </TabItem.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Tests -->
+                    <GroupBox Grid.Column="0" 
+                              Header="Tests">
+                        <DockPanel x:Name="Panel1">
+                            <!-- Add Test, Del Test -->
+                            <Grid DockPanel.Dock="Bottom">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource PositiveButtonAction}"
+                                        Grid.Column="0"  
+                                        Content="Add Test"
+                                        Command="{Binding AddTest}"
+                                        CommandParameter="{Binding ElementName=AdminWnd}"/>
+                                <Button Style="{StaticResource NegativeButtonAction}"
+                                        Grid.Column="1"
+                                        Content="Del Test"
+                                        Command="{Binding DelTest}"/>
+                            </Grid>
+                            <!-- Attempts, Active, Edit Test -->
+                            <Grid DockPanel.Dock="Bottom">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+                                        <!--Attempts-->
+                                        <DockPanel Grid.Row="0"
+                                                    HorizontalAlignment="Stretch">
+                                            <Label Content="Attempts:"
+                                                   VerticalAlignment="Center"/>
+                                            <TextBox x:Name="AllowedAtemptions"
+                                                     MinWidth="25"
+                                                     HorizontalContentAlignment="Stretch"
+                                                     ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                                     Text="{Binding SelectedTest.AllowedAttemptions}" />
+                                        </DockPanel>
+                                        <!--Is Active-->
+                                        <DockPanel Grid.Row="1">
+                                            <Label Content="Active:"
+                                                   VerticalAlignment="Center"/>
+                                            <CheckBox x:Name="IsActive"
+                                                      VerticalAlignment="Center"
+                                                      IsChecked="{Binding SelectedTest.IsActive}"/>
+                                        </DockPanel>
+                                    </Grid>
+                                </Grid>
+                                <Grid Grid.Column="1">
+                                    <!-- Edit Test-->
+                                    <Button Style="{StaticResource EditButtonAction}"
+                                            VerticalAlignment="Top"
+                                            Content="Edit Test"
+                                            Command="{Binding EditTest}"
+                                            CommandParameter="{Binding CurrentUser}"/>
+                                </Grid>
+                            </Grid>
+                            <!-- Title -->
+                            <DockPanel DockPanel.Dock="Bottom" 
+                                        Grid.Row="0"
+                                        HorizontalAlignment="Stretch">
+                                <Label Content="Test:"
+                                       VerticalAlignment="Center"/>
+                                <TextBox x:Name="TestTitle"
+                                         HorizontalAlignment="Stretch"
+                                         HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                         Text="{Binding SelectedTest.Title}" />
+                            </DockPanel>
+
+                            <!-- TestsList -->
+                            <ListBox x:Name="TestsList"
+                                     ItemsSource="{Binding AllTests}"
+                                     SelectedItem="{Binding SelectedTest}"
+                                     DisplayMemberPath="Title"
+                                     SelectedIndex="0"/>
+                        </DockPanel>
+                    </GroupBox>
+
+                    <!-- Questions -->
+                    <GroupBox Grid.Column="1" 
+                              Header="Questions">
+                        <DockPanel x:Name="Panel2">
+                            <Grid DockPanel.Dock="Bottom">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource PositiveButtonAction}"
+                                        Grid.Column="0"  
+                                        Content="Add Question"
+                                        Command="{Binding AddQuestion}"
+                                        CommandParameter="{Binding ElementName=AdminWnd}"/>
+                                <Button Style="{StaticResource NegativeButtonAction}"
+                                        Grid.Column="1"
+                                        Content="Del Question"
+                                        Command="{Binding DelQuestion}"/>
+                            </Grid>
+
+                            <ListBox x:Name="QuestionsList"
+                                     ItemsSource="{Binding AllQuestionsByTestId}"
+                                     SelectedItem="{Binding SelectedQuestion}"
+                                     DisplayMemberPath="Title"
+                                     SelectedIndex="0"/>
+                        </DockPanel>
+                    </GroupBox>
+
+                    <!-- Questions Settings -->
+                    <GroupBox Grid.Column="2" 
+                              Header="Questions Settings">
+                        <DockPanel>
+                            <!-- 1-Question Title -->
+                            <Label DockPanel.Dock="Top"
+                                   Content="Question:"/>
+                            <TextBox DockPanel.Dock="Top"
+                                     x:Name="QuestionTitle"
+                                     Text="{Binding SelectedQuestion.Title, UpdateSourceTrigger=PropertyChanged}"/>
+                            <!-- 2-Score weight -->
+                            <Grid DockPanel.Dock="Top">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Label Grid.Column="0"
+                                       Content="Score weight:"
+                                       VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="1"
+                                         x:Name="ScoreWeight"
+                                         MinWidth="50"
+                                         HorizontalAlignment="Left"
+                                         Text="{Binding SelectedQuestion.ScoreWeight, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <!-- Edit Button -->
+                            <Button Style="{StaticResource EditButtonAction}"
+                                    DockPanel.Dock="Bottom"
+                                    Content="Edit Question"
+                                    Command="{Binding EditQuestion}"
+                                    CommandParameter="{Binding CurrentUser}"/>
+                            <!-- 3-Image for Question -->
+                            <Label DockPanel.Dock="Top"
+                                   Content="Image for Question:"/>
+                            <Grid DockPanel.Dock="Top">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource PositiveButtonAction}"
+                                        Grid.Column="0" Grid.Row="0"
+                                        x:Name="AddImage"
+                                        Content="Add Image"
+                                        Command="{Binding AddQuestionImage}"
+                                        CommandParameter="{Binding CurrentUser}"/>
+                                <Button Style="{StaticResource NegativeButtonAction}"
+                                        Grid.Column="1" Grid.Row="0"
+                                        x:Name="DelImage" Content="Delete Image"
+                                        Command="{Binding DelQuestionImage}"
+                                        CommandParameter="{Binding CurrentUser}"/>
+                            </Grid>
+                            <!--Source="{Binding ImagePath}"-->
+                            <Image x:Name="QuestionImage"
+                                   Stretch="Uniform"
+                                   Source="{Binding SelectedQuestion.ImagePath}"/>
+
+                        </DockPanel>
+                    </GroupBox>
+
+                    <!-- Answers -->
+                    <GroupBox Grid.Column="3"
+                              Header="Answers">
+                        <DockPanel>
+                            <!-- Answers Buttons -->
+                            <Button DockPanel.Dock="Bottom"
+                                    Style="{StaticResource NegativeButtonAction}"
+                                    x:Name="DelAnswer"
+                                    Content="Delete Answer"
+                                    Command="{Binding DelAnswer}"/>
+                            <Button DockPanel.Dock="Bottom"
+                                    Style="{StaticResource PositiveButtonAction}"
+                                    x:Name="AddAnswer"
+                                    Content="Add Answer"
+                                    Command="{Binding AddAnswer}"
+                                    CommandParameter="{Binding ElementName=AdminWnd}"/>
+                            <Button DockPanel.Dock="Bottom"
+                                    Style="{StaticResource EditButtonAction}"
+                                    x:Name="EditAnswer"
+                                    Content="Edit Answer"
+                                    Command="{Binding EditAnswer}"
+                                    CommandParameter="{Binding CurrentUser}"/>
+                            <!-- Answer IsCorrect-->
+                            <DockPanel DockPanel.Dock="Bottom"
+                                       HorizontalAlignment="Stretch">
+                                <Label Content="Is Correct:"
+                                       VerticalAlignment="Center"/>
+                                <CheckBox x:Name="IsCorrect"
+                                          VerticalAlignment="Center"
+                                          IsChecked="{Binding SelectedAnswer.IsCorrect}"/>
+                            </DockPanel>
+                            <!-- Answer Title-->
+                            <DockPanel DockPanel.Dock="Bottom"
+                                       HorizontalAlignment="Stretch">
+                                <Label Content="Answer:"
+                                       VerticalAlignment="Center"/>
+                                <TextBox x:Name="AnswerTitle"
+                                         HorizontalAlignment="Stretch"
+                                         HorizontalContentAlignment="Stretch"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                         Text="{Binding SelectedAnswer.Title}" />
+                            </DockPanel>
+                            <!-- 3-Answers -->
+                            <DataGrid ItemsSource="{Binding AllAnswersByQuestionId}"
+                                      SelectedItem="{Binding SelectedAnswer}"
+                                      AutoGenerateColumns="False"
+                                      GridLinesVisibility="Vertical"
+                                      VerticalGridLinesBrush="DarkGray"
+                                      AlternatingRowBackground="LightGray"
+                                      EnableRowVirtualization="True">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Answer"
+                                                        Width="3*"
+                                                        IsReadOnly="True"
+                                                        Binding="{Binding Title}"/>
+                                    <DataGridTemplateColumn Header="Correct" 
+                                                            Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="bool">
+                                                <CheckBox IsEnabled="False"
+                                                          IsChecked="{Binding IsCorrect}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </GroupBox>
+
+                </Grid>
+            </TabItem>
+
+            <!-- Users Results -->
+            <TabItem Name="UsersResultsTab">
+                <TabItem.Header>
+                    <TextBlock Text="Users Results"/>
+                </TabItem.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Users -->
+                    <GroupBox Grid.Column="0"
+                              Header="Users">
+                        <DockPanel>
+                            <!-- Refresh Lists -->
+                            <Button Style="{StaticResource EditButtonAction}"
+                                    DockPanel.Dock="Bottom"
+                                    Content="Refresh Lists"
+                                    Command="{Binding RefreshLists}"/>
+
+                            <!-- TestsList -->
+                            <ListBox ItemsSource="{Binding AllUsers}"
+                                     SelectedIndex="0"
+                                     SelectedItem="{Binding SelectedUser}"
+                                     VirtualizingPanel.IsContainerVirtualizable="True"
+                                     VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Login, StringFormat= - [{0}]}"
+                                                       Margin="3 0 0 0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                        </DockPanel>
+                    </GroupBox>
+                    <!-- Passed Tests -->
+                    <GroupBox Grid.Column="1"
+                              Header="Passed Tests">
+                        <DockPanel>
+                            <!-- TestsList -->
+                            <ListBox x:Name="PastTests"
+                                     ItemsSource="{Binding TestsByPassedTestsByUserId}"
+                                     SelectedItem="{Binding SelectedTestByPassedTest}"
+                                     DisplayMemberPath="Title"
+                                     SelectedIndex="0"/>
+                        </DockPanel>
+                    </GroupBox>
+                    <!-- Results -->
+                    <GroupBox Grid.Column="2"
+                              Header="Results">
+                        <DataGrid ItemsSource="{Binding PassedTestsByTestId}"
+                                  AutoGenerateColumns="False"
+                                  GridLinesVisibility="Vertical"
+                                  VerticalGridLinesBrush="DarkGray"
+                                  AlternatingRowBackground="LightGray"
+                                  EnableRowVirtualization="True"
+                                  TextBlock.TextAlignment="Center">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Attemption"
+                                                    Width="auto"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding Attemption}"/>
+                                <DataGridTextColumn Header="Max Score"
+                                                    Width="auto"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding MaxScore}"/>
+                                <DataGridTextColumn Header="Result"
+                                                    Width="auto"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding PassedScore}"/>
+                                <DataGridTextColumn Header="%"
+                                                    Width="auto"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding PercentageScore, StringFormat=00.00}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

@@ -1,0 +1,176 @@
+﻿<Window x:Class="Client.Views.UserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client.Views"
+        xmlns:viewModel="clr-namespace:Client.ViewModels"
+        mc:Ignorable="d"
+        Title="Testing Program - User" 
+        Height="400" Width="1000"
+        Icon="/Images/favicon.ico"
+        WindowStartupLocation="CenterScreen"
+        Name="UserWnd">
+    <Grid>
+        <TabControl>
+            <TabItem Name="TestsTab">
+                <TabItem.Header>
+                    <TextBlock Text="Tests"/>
+                </TabItem.Header>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="1.25*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Available Tests -->
+                    <GroupBox Grid.Column="0" 
+                              Header="Available Tests">
+                        <DockPanel x:Name="Panel1">
+                            <Button DockPanel.Dock="Bottom"
+                                    Style="{StaticResource PositiveButtonAction}"
+                                    Content="Start Test"
+                                    IsEnabled="{Binding CanEnableStartTest}"
+                                    Command="{Binding StartTest}"/>
+
+                            <ListBox x:Name="AvailableTests"
+                                     DockPanel.Dock="Top"
+                                     ItemsSource="{Binding AllAvailableTests}"
+                                     SelectedItem="{Binding SelectedTest}"
+                                     DisplayMemberPath="Title"
+                                     SelectedIndex="0"/>
+
+
+                        </DockPanel>
+                    </GroupBox>
+
+                    <!-- Passed Tests -->
+                    <GroupBox Grid.Column="1" 
+                              Header="Passed Tests">
+                        <DockPanel x:Name="Panel2">
+                            <DataGrid ItemsSource="{Binding PassedTestsByTestId}"
+                                      AutoGenerateColumns="False"
+                                      GridLinesVisibility="Vertical"
+                                      VerticalGridLinesBrush="DarkGray"
+                                      AlternatingRowBackground="LightGray"
+                                      EnableRowVirtualization="True"
+                                      TextBlock.TextAlignment="Center">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Attemption"
+                                                        Width="auto"
+                                                        IsReadOnly="True"
+                                                        Binding="{Binding Attemption}"/>
+                                    <DataGridTextColumn Header="Max Score"
+                                                        Width="auto"
+                                                        IsReadOnly="True"
+                                                        Binding="{Binding MaxScore}"/>
+                                    <DataGridTextColumn Header="Result"
+                                                        Width="auto"
+                                                        IsReadOnly="True"
+                                                        Binding="{Binding PassedScore}"/>
+                                    <DataGridTextColumn Header="%"
+                                                        Width="auto"
+                                                        IsReadOnly="True"
+                                                        TextBlock.TextAlignment="Left"
+                                                        Binding="{Binding PercentageScore, StringFormat=00.00}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </GroupBox>
+
+                    <!-- Testing -->
+                    <GroupBox Grid.Column="2"
+                              Header="Testing">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <!-- Testing Section -->
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Bottom">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0"
+                                            x:Name="NextQuestion"
+                                            Style="{StaticResource PositiveButtonAction}"
+                                            Content="Next Question"
+                                            IsEnabled="{Binding CanEnableNextQuestion}"
+                                            Command="{Binding NextQuestion}"/>
+                                    <Button Grid.Column="1"
+                                            Style="{StaticResource EditButtonAction}"
+                                            Content="Finish Test"
+                                            IsEnabled="{Binding CanEnableFinishTest}"
+                                            Command="{Binding FinishTest}"/>
+                                </Grid>
+
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="{Binding SelectedQuestion.Title}"
+                                           TextWrapping="Wrap"/>
+                                <DataGrid ItemsSource="{Binding AllAnswersByQuestionId}"
+                                          SelectedItem="{Binding SelectedAnswer}"
+                                          AutoGenerateColumns="False"
+                                          GridLinesVisibility="Vertical"
+                                          VerticalGridLinesBrush="DarkGray"
+                                          AlternatingRowBackground="LightGray"
+                                          EnableRowVirtualization="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Width="3*"
+                                                            IsReadOnly="True"
+                                                            Binding="{Binding Title}"/>
+                                        <DataGridTemplateColumn Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="bool">
+                                                    <CheckBox IsChecked="{Binding IsCorrect}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+
+                                <!--<StackPanel DockPanel.Dock="Top">
+                                    <ItemsControl ItemsSource="{Binding AllAnswersByQuestionId}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Content="{Binding Title}" 
+                                                          IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                                          Name="chk"
+                                                          Command="{Binding CheckedChanged}"
+                                                          CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>-->
+
+
+                                <!--<StackPanel DockPanel.Dock="Top">
+                                    <ItemsControl ItemsSource="{Binding AllAnswersByQuestionId}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Content="{Binding Title}" 
+                                                          IsChecked="{Binding DataContext.CheckedChanged, UpdateSourceTrigger=PropertyChanged}"
+                                                          Name="chk"
+                                                          Command="{Binding CheckedChanged}"
+                                                          CommandParameter="{Binding ElementName=chk}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>-->
+                            </DockPanel>
+
+                            <!-- Image Section -->
+                            <Image Grid.Column="1"
+                                   x:Name="QuestionImage"
+                                   Stretch="Uniform"
+                                   Source="{Binding SelectedQuestion.ImagePath}"/>
+                        </Grid>
+                    </GroupBox>
+
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

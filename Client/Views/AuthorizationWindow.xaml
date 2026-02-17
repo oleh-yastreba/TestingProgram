@@ -1,0 +1,39 @@
+﻿<Window x:Class="Client.Views.AuthorizationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Client"
+        xmlns:views="clr-namespace:Client.Views"
+        xmlns:viewModel="clr-namespace:Client.ViewModels"
+        xmlns:components="clr-namespace:Client.Components"
+        mc:Ignorable="d"
+        Title="Testing Program - Client" 
+        Height="400" Width="600"
+        Icon="/Images/favicon.ico"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <viewModel:AuthorizationViewModel/>
+    </Window.DataContext>
+    <Grid MaxWidth="600">
+        <StackPanel Orientation="Vertical"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="200">
+            <TextBlock Text="Login:"/>
+            <TextBox x:Name="LoginBlock"
+                     BorderBrush="AliceBlue" 
+                     Background="#e9e9e9"
+                     Text="{Binding Login}"/>
+            <TextBlock Text="Password:"/>
+            <components:BindablePasswordBox Password="{Binding Password}"/>
+            <Button Content="LOGIN"
+                    Background="#2a2e4d"
+                    Foreground="White"
+                    Margin="0 20"
+                    Padding="0 5"
+                    Command="{Binding SignIn}"/>
+        </StackPanel>
+
+    </Grid>
+</Window>
